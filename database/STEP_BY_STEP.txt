@@ -1,0 +1,209 @@
+═══════════════════════════════════════════════════════════════
+  在 Supabase 后台创建在线留言表 - 详细步骤
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 1：登录 Supabase Dashboard                             │
+└─────────────────────────────────────────────────────────────┘
+
+1. 浏览器打开：https://supabase.com/dashboard
+2. 输入邮箱和密码登录
+3. 在项目列表中找到并点击你的项目
+
+   项目信息：
+   └─ URL: lxwkojcsyvwqbzmbxbpp.supabase.co
+   └─ 名称: dunhuang (或你设置的名称)
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 2：打开 SQL Editor                                     │
+└─────────────────────────────────────────────────────────────┘
+
+在左侧导航菜单中找到：
+
+┌──────────────┐
+│ 🏠 Home      │
+│ 📊 Table...  │
+│ ⚙️  Auth...   │
+│ 💾 Storage   │
+│ </> SQL...   │ ← 点这里！
+│ 🔧 Database  │
+└──────────────┘
+
+点击 SQL Editor 后，点击右上角 [+ New query] 按钮
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 3：复制 SQL 代码                                        │
+└─────────────────────────────────────────────────────────────┘
+
+打开文件：database/messages_table.sql
+
+或者复制下面的代码：
+
+───────────────────────────────────────────────────────────────
+-- 在线留言表
+CREATE TABLE public.messages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID,
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20),
+    email VARCHAR(255),
+    subject VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT '待处理',
+    reply TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 留言主题表
+CREATE TABLE public.message_subjects (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE,
+    is_active BOOLEAN DEFAULT true,
+    display_order INTEGER DEFAULT 0
+);
+
+-- 插入主题
+INSERT INTO message_subjects (name, display_order) VALUES
+    ('参观咨询', 1),
+    ('文化交流', 2),
+    ('活动建议', 3),
+    ('投诉建议', 4),
+    ('合作洽谈', 5),
+    ('其他', 99);
+
+-- 启用权限
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE message_subjects ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "public_insert" ON messages 
+    FOR INSERT TO public WITH CHECK (true);
+CREATE POLICY "public_select" ON messages 
+    FOR SELECT TO public USING (true);
+CREATE POLICY "public_subjects" ON message_subjects 
+    FOR SELECT TO public USING (true);
+───────────────────────────────────────────────────────────────
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 4：粘贴并执行                                          │
+└─────────────────────────────────────────────────────────────┘
+
+1. 在 SQL Editor 编辑器中 [Ctrl + V] 粘贴代码
+2. 点击右下角 [RUN] 按钮（或按 Ctrl + Enter）
+3. 等待执行...
+4. 看到绿色的 "Success" 提示 ✅
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 5：验证创建结果                                        │
+└─────────────────────────────────────────────────────────────┘
+
+方法 A：使用 Table Editor（图形界面）
+─────────────────────────────────────
+1. 点击左侧菜单 [Table Editor]
+2. 在表列表中应该能看到：
+   ✅ messages
+   ✅ message_subjects
+
+3. 点击 message_subjects 表
+4. 应该能看到 6 条主题数据
+
+
+方法 B：使用 SQL 查询
+─────────────────────────────────────
+在 SQL Editor 中执行：
+
+SELECT * FROM messages;
+SELECT * FROM message_subjects;
+
+能正常返回结果即表示成功！
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 步骤 6：测试前端提交功能                                    │
+└─────────────────────────────────────────────────────────────┘
+
+1. 访问：http://localhost:8000/messages.html
+
+2. 填写测试数据：
+   ├─ 姓名：测试用户
+   ├─ 电话：13800138000
+   ├─ 邮箱：test@example.com
+   ├─ 主题：参观咨询
+   └─ 内容：这是一条测试留言
+
+3. 点击 [提交留言]
+
+4. 返回 Supabase Dashboard
+   ├─ 打开 Table Editor
+   ├─ 选择 messages 表
+   ├─ 点击右上角刷新按钮
+   └─ 应该能看到刚才提交的留言 ✅
+
+
+═══════════════════════════════════════════════════════════════
+  创建完成！
+═══════════════════════════════════════════════════════════════
+
+现在你的数据库中有：
+
+📊 messages 表
+   ├─ 用于存储用户留言
+   └─ 字段：姓名、电话、邮箱、主题、内容、状态等
+
+📊 message_subjects 表
+   ├─ 用于存储留言主题分类
+   └─ 包含：6 个预设主题
+
+🔒 RLS 权限
+   ├─ 允许所有人提交留言
+   ├─ 允许所有人查看留言
+   └─ 数据安全有保障
+
+🎨 前端页面
+   └─ messages.html 可以正常使用
+
+
+═══════════════════════════════════════════════════════════════
+  常用操作
+═══════════════════════════════════════════════════════════════
+
+📝 查看所有留言
+──────────────────────────────────────
+SELECT * FROM messages 
+ORDER BY created_at DESC;
+
+
+📝 查看待处理的留言
+──────────────────────────────────────
+SELECT * FROM messages 
+WHERE status = '待处理';
+
+
+📝 回复留言
+──────────────────────────────────────
+UPDATE messages 
+SET 
+    reply = '您的回复内容',
+    status = '已回复'
+WHERE id = '留言ID';
+
+
+📝 查看今天的留言数量
+──────────────────────────────────────
+SELECT COUNT(*) FROM messages 
+WHERE created_at::date = CURRENT_DATE;
+
+
+═══════════════════════════════════════════════════════════════
+  需要帮助？
+═══════════════════════════════════════════════════════════════
+
+✅ 查看完整文档：database/CREATE_MESSAGES_IN_SUPABASE.md
+✅ 查看快速指南：database/QUICK_CREATE_GUIDE.md
+✅ 查看 SQL 脚本：database/messages_table.sql
+
+═══════════════════════════════════════════════════════════════

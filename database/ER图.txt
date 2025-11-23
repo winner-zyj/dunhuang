@@ -1,0 +1,140 @@
+敦煌文化网站数据库 ER图 (文本版)
+
+================================================================================
+                          数据库关系图
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         users (用户登录表)                                │
+├─────────────────────────────────────────────────────────────────────────┤
+│ PK  user_id              INT          用户ID (主键)                       │
+│     username             VARCHAR(50)  用户名 (唯一)                       │
+│     password             VARCHAR(255) 密码                                │
+│     email                VARCHAR(100) 邮箱 (唯一)                         │
+│     phone                VARCHAR(20)  手机号 (唯一)                       │
+│     real_name            VARCHAR(50)  真实姓名                            │
+│     id_card              VARCHAR(18)  身份证号                            │
+│     user_type            ENUM         用户类型                            │
+│     avatar_url           VARCHAR(255) 头像URL                            │
+│     status               ENUM         账号状态                            │
+│     last_login_time      TIMESTAMP    最后登录时间                        │
+│     last_login_ip        VARCHAR(50)  最后登录IP                          │
+│     total_visits         INT          参观次数                            │
+│     created_at           TIMESTAMP    注册时间                            │
+│     updated_at           TIMESTAMP    更新时间                            │
+└─────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      │ 1
+                                      │
+                          ┌───────────┴───────────┐
+                          │                       │
+                          │ N                     │ N
+                          ▼                       ▼
+
+┌────────────────────────────────────┐   ┌────────────────────────────────┐
+│   reservations (预约表)            │   │   messages (留言表)            │
+├────────────────────────────────────┤   ├────────────────────────────────┤
+│ PK  reservation_id    INT          │   │ PK  message_id        INT      │
+│     order_number      VARCHAR(50)  │   │ FK  user_id           INT      │
+│ FK  user_id           INT          │   │     visitor_name      VARCHAR  │
+│     visitor_name      VARCHAR(50)  │   │     visitor_email     VARCHAR  │
+│     visitor_phone     VARCHAR(20)  │   │     visitor_phone     VARCHAR  │
+│     visitor_email     VARCHAR(100) │   │     subject           VARCHAR  │
+│     id_card           VARCHAR(18)  │   │     message_type      ENUM     │
+│     visit_date        DATE         │   │     content           TEXT     │
+│     visit_time        ENUM         │   │     attachment_url    VARCHAR  │
+│     ticket_type       ENUM         │   │     ip_address        VARCHAR  │
+│     ticket_quantity   INT          │   │     status            ENUM     │
+│     unit_price        DECIMAL      │   │     priority          ENUM     │
+│     total_price       DECIMAL      │   │     reply_content     TEXT     │
+│     group_type        ENUM         │   │     replied_by        VARCHAR  │
+│     group_size        INT          │   │     replied_at        TIMESTAMP│
+│     need_guide        BOOLEAN      │   │     is_public         BOOLEAN  │
+│     need_wheelchair   BOOLEAN      │   │     rating            INT      │
+│     special_requirements TEXT      │   │     created_at        TIMESTAMP│
+│     payment_status    ENUM         │   │     updated_at        TIMESTAMP│
+│     payment_method    ENUM         │   │                                │
+│     payment_time      TIMESTAMP    │   └────────────────────────────────┘
+│     reservation_status ENUM        │
+│     cancel_reason     VARCHAR(255) │
+│     qr_code           VARCHAR(255) │
+│     remarks           TEXT         │
+│     created_at        TIMESTAMP    │
+│     updated_at        TIMESTAMP    │
+└────────────────────────────────────┘
+
+================================================================================
+                            表关系说明
+================================================================================
+
+1. users ──< reservations  (一对多)
+   - 一个用户可以有多个预约记录
+   - 外键: reservations.user_id -> users.user_id
+   - 删除策略: CASCADE (删除用户时同时删除其预约记录)
+
+2. users ──< messages  (一对多)
+   - 一个用户可以有多条留言
+   - 外键: messages.user_id -> users.user_id
+   - 删除策略: SET NULL (删除用户时留言保留，user_id设为NULL)
+   - 特殊: user_id可为NULL (支持未登录用户留言)
+
+================================================================================
+                          索引设计
+================================================================================
+
+users 表:
+  - PRIMARY KEY: user_id
+  - UNIQUE INDEX: username, email, phone
+  - INDEX: username, email, phone
+
+reservations 表:
+  - PRIMARY KEY: reservation_id
+  - UNIQUE INDEX: order_number
+  - INDEX: user_id, visit_date, reservation_status
+  - FOREIGN KEY: user_id -> users(user_id)
+
+messages 表:
+  - PRIMARY KEY: message_id
+  - INDEX: user_id, status, message_type, created_at
+  - FOREIGN KEY: user_id -> users(user_id)
+
+================================================================================
+                          字段类型说明
+================================================================================
+
+ENUM 字段取值:
+
+users.user_type:
+  - '普通游客', '学生', '老人', '军人', '残疾人', '管理员'
+
+users.status:
+  - '正常', '禁用'
+
+reservations.visit_time:
+  - '上午(8:00-12:00)', '下午(13:00-17:00)'
+
+reservations.ticket_type:
+  - '旺季全价票', '旺季优惠票', '淡季全价票', '淡季优惠票', '免费票'
+
+reservations.group_type:
+  - '散客', '团队'
+
+reservations.payment_status:
+  - '未支付', '已支付', '已退款'
+
+reservations.payment_method:
+  - '微信', '支付宝', '银行卡', '现场支付'
+
+reservations.reservation_status:
+  - '待确认', '已确认', '已完成', '已取消', '已过期'
+
+messages.message_type:
+  - '参观咨询', '预约问题', '建议反馈', '投诉举报', '表扬感谢', '其他'
+
+messages.status:
+  - '待处理', '处理中', '已回复', '已关闭'
+
+messages.priority:
+  - '低', '中', '高', '紧急'
+
+================================================================================

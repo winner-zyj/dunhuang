@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 敦煌文化</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config/supabase.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="components/loader.js"></script>
+    <style>
+        .profile-page {
+            background-color: #f5e6d3;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4a574, #b8935e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .profile-info h1 {
+            color: #5c3d2e;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .profile-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .user-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4a574, #b8935e);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-card h2 {
+            color: #5c3d2e;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f5e6d3;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f5e6d3;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #5c3d2e;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a574, #b8935e);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 165, 116, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #5c3d2e;
+            border: 2px solid #d4a574;
+        }
+
+        .btn-secondary:hover {
+            background: #f5e6d3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f5e6d3, #e8d5bd);
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #d4a574;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f5e6d3;
+            border-top-color: #d4a574;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏占位符 -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="profile-page">
+        <div class="profile-container">
+            <!-- 加载状态 -->
+            <div id="loadingState" class="loading">
+                <div class="loading-spinner"></div>
+                <p style="color: #666;">正在加载用户信息...</p>
+            </div>
+
+            <!-- 未登录状态 -->
+            <div id="notLoggedIn" style="display: none;">
+                <div class="profile-card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+                    <h2>您还未登录</h2>
+                    <p style="color: #666; margin: 20px 0;">请先登录以查看个人信息</p>
+                    <a href="login.html" class="btn btn-primary">前往登录</a>
+                </div>
+            </div>
+
+            <!-- 个人信息区域 -->
+            <div id="profileContent" style="display: none;">
+                <!-- 用户头部 -->
+                <div class="profile-header">
+                    <div class="profile-avatar" id="userAvatar">👤</div>
+                    <div class="profile-info">
+                        <h1 id="userName">加载中...</h1>
+                        <p id="userEmail">-</p>
+                        <span class="user-badge" id="userType">普通游客</span>
+                    </div>
+                    <div style="margin-left: auto;">
+                        <button class="btn btn-secondary" onclick="handleLogout()">退出登录</button>
+                    </div>
+                </div>
+
+                <!-- 统计数据 -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalVisits">0</div>
+                        <div class="stat-label">总访问次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalReservations">0</div>
+                        <div class="stat-label">预约次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalMessages">0</div>
+                        <div class="stat-label">留言次数</div>
+                    </div>
+                </div>
+
+                <!-- 详细信息 -->
+                <div class="profile-content">
+                    <!-- 基本信息 -->
+                    <div class="profile-card">
+                        <h2>基本信息</h2>
+                        <div class="info-row">
+                            <span class="info-label">用户名</span>
+                            <span class="info-value" id="infoUsername">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">姓名</span>
+                            <span class="info-value" id="infoFullName">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">手机号</span>
+                            <span class="info-value" id="infoPhone">未设置</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">用户类型</span>
+                            <span class="info-value" id="infoUserType">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">账号状态</span>
+                            <span class="info-value" id="infoStatus">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 账号信息 -->
+                    <div class="profile-card">
+                        <h2>账号信息</h2>
+                        <div class="info-row">
+                            <span class="info-label">注册时间</span>
+                            <span class="info-value" id="infoCreatedAt">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">最后登录</span>
+                            <span class="info-value" id="infoLastLogin">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">登录IP</span>
+                            <span class="info-value" id="infoLastIP">-</span>
+                        </div>
+                        <div class="action-buttons">
+                            <a href="edit-profile.html" class="btn btn-primary">编辑资料</a>
+                            <a href="change-password.html" class="btn btn-secondary">修改密码</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 我的活动 -->
+                <div class="profile-card" style="margin-top: 30px;">
+                    <h2>我的活动</h2>
+                    <div class="action-buttons">
+                        <a href="my-reservations.html" class="btn btn-primary">我的预约</a>
+                        <a href="my-messages.html" class="btn btn-secondary">我的留言</a>
+                        <a href="guide.html" class="btn btn-secondary">预约参观</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚占位符 -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+        // 加载用户信息
+        async function loadUserProfile() {
+            try {
+                // 1. 检查登录状态
+                const authResult = await supabaseAuth.getCurrentUser();
+                
+                if (!authResult.success || !authResult.user) {
+                    showNotLoggedIn();
+                    return;
+                }
+
+                const user = authResult.user;
+
+                // 2. 获取用户扩展信息
+                const profileResult = await supabaseDB.select('users', '*', { id: user.id });
+                
+                if (!profileResult.success || !profileResult.data || profileResult.data.length === 0) {
+                    console.error('获取用户信息失败');
+                    showNotLoggedIn();
+                    return;
+                }
+
+                const profile = profileResult.data[0];
+
+                // 3. 获取预约统计
+                const reservationsResult = await supabaseDB.select('reservations', 'id', { user_id: user.id });
+                const reservationsCount = reservationsResult.success ? reservationsResult.data.length : 0;
+
+                // 4. 获取留言统计
+                const messagesResult = await supabaseDB.select('messages', 'id', { user_id: user.id });
+                const messagesCount = messagesResult.success ? messagesResult.data.length : 0;
+
+                // 5. 显示用户信息
+                displayUserProfile(user, profile, reservationsCount, messagesCount);
+
+            } catch (error) {
+                console.error('加载用户信息错误:', error);
+                showNotLoggedIn();
+            }
+        }
+
+        // 显示用户信息
+        function displayUserProfile(user, profile, reservationsCount, messagesCount) {
+            // 隐藏加载状态
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+
+            // 头部信息
+            const displayName = profile.full_name || profile.username || user.email.split('@')[0];
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userType').textContent = profile.user_type || '普通游客';
+
+            // 统计数据
+            document.getElementById('totalVisits').textContent = profile.total_visits || 0;
+            document.getElementById('totalReservations').textContent = reservationsCount;
+            document.getElementById('totalMessages').textContent = messagesCount;
+
+            // 基本信息
+            document.getElementById('infoUsername').textContent = profile.username || '-';
+            document.getElementById('infoFullName').textContent = profile.full_name || '-';
+            document.getElementById('infoPhone').textContent = profile.phone || '未设置';
+            document.getElementById('infoUserType').textContent = profile.user_type || '-';
+            document.getElementById('infoStatus').textContent = profile.status || '正常';
+
+            // 账号信息
+            document.getElementById('infoCreatedAt').textContent = formatDate(profile.created_at);
+            document.getElementById('infoLastLogin').textContent = formatDate(profile.last_login_time) || '首次登录';
+            document.getElementById('infoLastIP').textContent = profile.last_login_ip || '-';
+        }
+
+        // 显示未登录状态
+        function showNotLoggedIn() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('notLoggedIn').style.display = 'block';
+        }
+
+        // 退出登录
+        async function handleLogout() {
+            if (!confirm('确定要退出登录吗？')) {
+                return;
+            }
+
+            const result = await supabaseAuth.signOut();
+            
+            if (result.success) {
+                localStorage.removeItem('userProfile');
+                alert('已退出登录');
+                window.location.href = 'index.html';
+            } else {
+                alert('退出失败：' + result.error);
+            }
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 页面加载时执行
+        window.addEventListener('DOMContentLoaded', loadUserProfile);
+    </script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线留言 - 敦煌文化</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config/supabase.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="components/loader.js"></script>
+    <style>
+        .messages-page {
+            background-color: #f5e6d3;
+            min-height: 100vh;
+            padding: 80px 0 40px;
+        }
+
+        .messages-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .page-title {
+            font-size: 36px;
+            color: #5c3d2e;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .message-form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 50px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: #5c3d2e;
+            font-weight: 500;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e8d5bd;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #d4a574;
+            box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #d4a574, #b8935e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 165, 116, 0.4);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.5);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .submit-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message,
+        .error-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .my-messages-section {
+            margin-top: 50px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #5c3d2e;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .message-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .message-item {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .message-item:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f5e6d3;
+        }
+
+        .message-subject {
+            font-size: 18px;
+            font-weight: 600;
+            color: #5c3d2e;
+        }
+
+        .message-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-replied {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-closed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .message-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .message-reply {
+            background: #f5e6d3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .message-reply-title {
+            font-weight: 600;
+            color: #5c3d2e;
+            margin-bottom: 8px;
+        }
+
+        .message-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .message-form-card {
+                padding: 30px 25px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .message-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏占位符 -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="messages-page">
+        <div class="messages-container">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <h1 class="page-title">在线留言</h1>
+                <p class="page-subtitle">我们重视您的每一条留言，期待与您交流</p>
+            </div>
+
+            <!-- 留言表单 -->
+            <div class="message-form-card">
+                <div class="success-message" id="successMessage"></div>
+                <div class="error-message" id="errorMessage"></div>
+
+                <form id="messageForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label required" for="name">姓名</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            class="form-input" 
+                            placeholder="请输入您的姓名"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">电话</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            class="form-input" 
+                            placeholder="请输入您的联系电话"
+                            pattern="^1[3-9]\d{9}$"
+                            maxlength="11"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">邮箱</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="请输入您的电子邮箱"
+                            maxlength="255"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="subject">主题</label>
+                        <select id="subject" class="form-select" required>
+                            <option value="">请选择咨询主题</option>
+                            <option value="参观咨询">参观咨询</option>
+                            <option value="文化交流">文化交流</option>
+                            <option value="活动建议">活动建议</option>
+                            <option value="投诉建议">投诉建议</option>
+                            <option value="合作洽谈">合作洽谈</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="content">留言内容</label>
+                        <textarea 
+                            id="content" 
+                            class="form-textarea" 
+                            placeholder="请输入您想咨询的内容..."
+                            required
+                            maxlength="2000"
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-button" id="submitBtn">
+                        提交留言
+                    </button>
+                </form>
+            </div>
+
+            <!-- 我的留言列表 -->
+            <div class="my-messages-section" id="myMessagesSection" style="display: none;">
+                <h2 class="section-title">我的留言</h2>
+                <div class="message-list" id="messageList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚占位符 -->
+    <div id="footer-placeholder"></div>
+
+    <script>
+        let currentUser = null;
+
+        // 页面加载时获取用户信息和留言主题
+        window.addEventListener('DOMContentLoaded', async () => {
+            // 检查登录状态
+            const userResult = await supabaseAuth.getCurrentUser();
+            if (userResult.success && userResult.user) {
+                currentUser = userResult.user;
+                
+                // 获取用户资料
+                const profileResult = await supabaseDB.select('users', '*', { id: currentUser.id });
+                if (profileResult.success && profileResult.data.length > 0) {
+                    const profile = profileResult.data[0];
+                    
+                    // 自动填充表单
+                    document.getElementById('name').value = profile.full_name || '';
+                    document.getElementById('email').value = currentUser.email || '';
+                    document.getElementById('phone').value = profile.phone || '';
+                }
+
+                // 加载我的留言
+                loadMyMessages();
+            }
+
+            // 加载留言主题（从数据库）
+            await loadSubjects();
+        });
+
+        // 加载留言主题
+        async function loadSubjects() {
+            try {
+                const result = await supabaseDB.select('message_subjects', '*', { is_active: true });
+                
+                if (result.success && result.data && result.data.length > 0) {
+                    const select = document.getElementById('subject');
+                    select.innerHTML = '<option value="">请选择咨询主题</option>';
+                    
+                    // 按显示顺序排序
+                    result.data.sort((a, b) => a.display_order - b.display_order);
+                    
+                    result.data.forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject.name;
+                        option.textContent = subject.name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('加载主题失败:', error);
+            }
+        }
+
+        // 提交留言
+        async function handleSubmit(event) {
+            event.preventDefault();
+            hideMessages();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+
+            const formData = {
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim() || null,
+                email: document.getElementById('email').value.trim() || null,
+                subject: document.getElementById('subject').value,
+                content: document.getElementById('content').value.trim(),
+                user_id: currentUser?.id || null,
+                ip_address: await getClientIP(),
+                user_agent: navigator.userAgent
+            };
+
+            // 验证
+            if (!formData.name || !formData.subject || !formData.content) {
+                showError('请填写所有必填项');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交留言';
+                return;
+            }
+
+            try {
+                const result = await supabaseDB.insert('messages', formData);
+
+                if (result.success) {
+                    showSuccess('✓ 留言提交成功！我们会尽快回复您。');
+                    document.getElementById('messageForm').reset();
+                    
+                    // 如果已登录，刷新我的留言列表
+                    if (currentUser) {
+                        setTimeout(() => loadMyMessages(), 1000);
+                    }
+                } else {
+                    showError('提交失败：' + result.error);
+                }
+            } catch (error) {
+                console.error('提交留言错误:', error);
+                showError('提交失败，请稍后重试');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交留言';
+            }
+        }
+
+        // 加载我的留言
+        async function loadMyMessages() {
+            if (!currentUser) return;
+
+            try {
+                const result = await supabaseDB.select('messages', '*', { user_id: currentUser.id });
+
+                if (result.success && result.data && result.data.length > 0) {
+                    document.getElementById('myMessagesSection').style.display = 'block';
+                    
+                    const messageList = document.getElementById('messageList');
+                    messageList.innerHTML = '';
+
+                    // 按创建时间倒序排序
+                    result.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+                    result.data.forEach(message => {
+                        const messageItem = createMessageItem(message);
+                        messageList.appendChild(messageItem);
+                    });
+                } else {
+                    document.getElementById('myMessagesSection').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载留言失败:', error);
+            }
+        }
+
+        // 创建留言项
+        function createMessageItem(message) {
+            const div = document.createElement('div');
+            div.className = 'message-item';
+
+            const statusClass = {
+                '待处理': 'status-pending',
+                '已回复': 'status-replied',
+                '已关闭': 'status-closed'
+            }[message.status] || 'status-pending';
+
+            let replyHtml = '';
+            if (message.reply) {
+                replyHtml = `
+                    <div class="message-reply">
+                        <div class="message-reply-title">管理员回复：</div>
+                        <div>${message.reply}</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 8px;">
+                            回复时间：${formatDate(message.replied_at)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="message-header">
+                    <div class="message-subject">${message.subject}</div>
+                    <div class="message-status ${statusClass}">${message.status}</div>
+                </div>
+                <div class="message-content">${message.content}</div>
+                ${replyHtml}
+                <div class="message-meta">
+                    <span>📅 ${formatDate(message.created_at)}</span>
+                    ${message.phone ? `<span>📞 ${message.phone}</span>` : ''}
+                    ${message.email ? `<span>📧 ${message.email}</span>` : ''}
+                </div>
+            `;
+
+            return div;
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            const div = document.getElementById('successMessage');
+            div.textContent = message;
+            div.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 显示错误消息
+        function showError(message) {
+            const div = document.getElementById('errorMessage');
+            div.textContent = message;
+            div.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 隐藏所有消息
+        function hideMessages() {
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 获取客户端IP
+        async function getClientIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                return data.ip;
+            } catch (error) {
+                return 'unknown';
+            }
+        }
+    </script>
+</body>
+</html>

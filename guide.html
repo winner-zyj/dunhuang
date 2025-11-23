@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>参观指南 - 敦煌文化</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="reservation-styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config/supabase.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="components/loader.js"></script>
+</head>
+<body>
+    <!-- 导航栏占位符 -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- 顶部横幅 -->
+    <header class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">参观指南</h1>
+            <p class="hero-subtitle">周到服务 美好体验</p>
+        </div>
+    </header>
+
+    <!-- 开放信息 -->
+    <section class="section intro-section">
+        <div class="container">
+            <h2 class="section-title">开放信息</h2>
+            <div class="guide-info-grid">
+                <div class="guide-info-card">
+                    <h3>开放时间</h3>
+                    <div class="info-detail">
+                        <p><strong>旺季（4月1日-11月30日）</strong></p>
+                        <p>08:00 - 18:00</p>
+                        <p><strong>淡季（12月1日-3月31日）</strong></p>
+                        <p>09:00 - 17:30</p>
+                        <p class="note">每周一闭馆（国家法定节假日除外）</p>
+                    </div>
+                </div>
+                <div class="guide-info-card">
+                    <h3>门票信息</h3>
+                    <div class="info-detail">
+                        <p><strong>旺季门票</strong></p>
+                        <p>全价票：238元 | 优惠票：148元</p>
+                        <p><strong>淡季门票</strong></p>
+                        <p>全价票：140元 | 优惠票：55元</p>
+                        <p class="note">6岁以下儿童免费</p>
+                    </div>
+                </div>
+                <div class="guide-info-card">
+                    <h3>优惠政策</h3>
+                    <div class="info-detail">
+                        <p>学生凭有效证件享受优惠</p>
+                        <p>60岁以上老人享受优惠</p>
+                        <p>残疾人凭残疾证免费</p>
+                        <p>现役军人凭军官证免费</p>
+                        <p class="note">请携带相关证件以便核验</p>
+                    </div>
+                </div>
+                <div class="guide-info-card reservation-card">
+                    <h3>🎫 在线预约</h3>
+                    <div class="info-detail">
+                        <p><strong>便捷预约服务</strong></p>
+                        <p>✓ 提前预约，免排队</p>
+                        <p>✓ 多种票型可选</p>
+                        <p>✓ 在线支付，安全便捷</p>
+                        <p>✓ 凭二维码快速入园</p>
+                        <div style="margin-top: 15px;">
+                            <a href="#onlineReservation" class="reservation-button" onclick="smoothScrollTo(event, 'onlineReservation')">
+                                立即预约门票 →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 预约须知 -->
+    <section class="section protection-section">
+        <div class="container">
+            <h2 class="section-title">预约须知</h2>
+            <div class="guide-notice-grid">
+                <div class="guide-notice-card">
+                    <div class="notice-icon">📱</div>
+                    <h3>提前预约</h3>
+                    <p>建议提前1-7天通过官网或微信公众号预约门票。旺季期间门票紧张，务必提前规划行程。预约成功后请按时参观，过期作废。</p>
+                </div>
+                <div class="guide-notice-card">
+                    <div class="notice-icon">🎫</div>
+                    <h3>取票入园</h3>
+                    <p>凭预约码和有效身份证件在游客中心取票。请提前30分钟到达，预留取票和安检时间。门票当日有效，请妥善保管。</p>
+                </div>
+                <div class="guide-notice-card">
+                    <div class="notice-icon">👥</div>
+                    <h3>团队预约</h3>
+                    <p>10人以上团队需提前15天预约，并提供团队名单。团队参观需统一行动，配备专职讲解员，遵守参观秩序。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 交通指南 -->
+    <section class="section institutes-section">
+        <div class="container">
+            <h2 class="section-title">交通指南</h2>
+            <div class="transport-info-single">
+                <h3>如何到达</h3>
+                <div class="transport-list">
+                    <div class="transport-item">
+                        <span class="transport-label">地址</span>
+                        <span class="transport-text">甘肃省敦煌市东南25公里处</span>
+                    </div>
+                    <div class="transport-item">
+                        <span class="transport-label">公交</span>
+                        <span class="transport-text">敦煌市区乘坐12路公交车直达</span>
+                    </div>
+                    <div class="transport-item">
+                        <span class="transport-label">出租车</span>
+                        <span class="transport-text">市区打车约30分钟，费用约60元</span>
+                    </div>
+                    <div class="transport-item">
+                        <span class="transport-label">自驾</span>
+                        <span class="transport-text">沿柳敦公路向南行驶25公里</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 参观流程 -->
+    <section class="section timeline-section">
+        <div class="container">
+            <h2 class="section-title">参观流程</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <span class="badge">步骤1</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>数字展示中心</h3>
+                        <p>首先在数字展示中心观看球幕电影《梦幻佛宫》和主题电影《千年莫高》，全方位了解莫高窟的历史文化和艺术特色。观影时间约40分钟。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <span class="badge">步骤2</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>乘车前往</h3>
+                        <p>观影结束后，乘坐景区摆渡车前往莫高窟窟区。车程约15分钟，沿途可欣赏戈壁风光和远眺三危山。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <span class="badge">步骤3</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>参观洞窟</h3>
+                        <p>在讲解员带领下参观8个开放洞窟。请仔细聆听讲解，不要触摸文物。洞窟内光线较暗，请注意安全。参观时间约1.5小时。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <span class="badge">步骤4</span>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>自由参观</h3>
+                        <p>参观完洞窟后，可自由参观陈列馆、美术馆等展馆，了解更多敦煌文化知识。也可在游客服务中心购买文创产品留作纪念。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 参观须知 -->
+    <section class="section protection-section">
+        <div class="container">
+            <h2 class="section-title">参观须知</h2>
+            <div class="protection-cards">
+                <div class="protection-card">
+                    <h3>禁止拍照</h3>
+                    <p>洞窟内严禁拍照摄像，闪光灯会对壁画造成不可逆的损害。请自觉遵守规定，共同保护文物。可在洞窟外拍照留念。</p>
+                </div>
+                <div class="protection-card">
+                    <h3>文明参观</h3>
+                    <p>请勿触摸壁画和彩塑，不要大声喧哗。洞窟空间狭小，请有序排队，避免拥挤。吸烟、饮食、乱扔垃圾等行为一律禁止。</p>
+                </div>
+                <div class="protection-card">
+                    <h3>安全提示</h3>
+                    <p>洞窟内台阶较多，请注意脚下安全。老人、儿童需有人陪同。如遇身体不适，请及时告知工作人员。</p>
+                </div>
+                <div class="protection-card">
+                    <h3>随身物品</h3>
+                    <p>大型背包、三脚架、自拍杆等物品不得带入洞窟。可在游客中心免费寄存。贵重物品请随身携带。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 配套服务 -->
+    <section class="section intro-section">
+        <div class="container">
+            <h2 class="section-title">配套服务</h2>
+            <div class="service-grid">
+                <div class="service-card">
+                    <div class="service-icon">🍽️</div>
+                    <h3>餐饮服务</h3>
+                    <p>游客中心设有餐厅和咖啡厅，提供简餐、饮品等。也可自带食物，在指定区域用餐。</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🛍️</div>
+                    <h3>文创商店</h3>
+                    <p>出售敦煌主题的文创产品、书籍、明信片等。飞天、九色鹿等元素的纪念品深受游客喜爱。</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">♿</div>
+                    <h3>无障碍设施</h3>
+                    <p>景区提供轮椅租借服务，主要参观路线均设有无障碍通道，方便老人、残疾人参观。</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🎧</div>
+                    <h3>讲解服务</h3>
+                    <p>门票包含免费讲解服务。也可租借语音导览器（20元），或聘请专职讲解员（单次200元）。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 温馨提示 -->
+    <section class="section protection-section">
+        <div class="container">
+            <h2 class="section-title">温馨提示</h2>
+            <div class="protection-cards">
+                <div class="protection-card">
+                    <h3>气候准备</h3>
+                    <p>敦煌属干旱气候，昼夜温差大。夏季炎热，请备好防晒用品和饮用水；冬季寒冷，需穿戴保暖衣物。</p>
+                </div>
+                <div class="protection-card">
+                    <h3>建议游览时间</h3>
+                    <p>整个参观流程约需3-4小时。建议上午参观，光线较好。旺季人多，请预留充足时间。</p>
+                </div>
+                <div class="protection-card">
+                    <h3>联系方式</h3>
+                    <p>咨询电话：0937-8869060<br>官方网站：www.mogaoku.cn<br>微信公众号：莫高窟</p>
+                </div>
+                <div class="protection-card">
+                    <h3>紧急情况</h3>
+                    <p>如遇紧急情况，请及时联系景区工作人员或拨打报警电话。景区内设有医疗救助点。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 在线预约板块 -->
+    <section class="section reservation-section" id="onlineReservation">
+        <div class="container">
+            <h2 class="section-title">🎫 在线门票预约</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 40px;">填写以下信息，即刻完成预约</p>
+            
+            <div id="messageBox" class="reservation-message" style="display: none;"></div>
+
+            <!-- 第一步：选择日期和时段 -->
+            <div class="reservation-step">
+                <h3 class="step-title">📅 第一步：选择参观日期和时段</h3>
+                <div class="step-content">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visitDate" class="required">参观日期</label>
+                            <input type="date" id="visitDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="visitTime" class="required">参观时段</label>
+                            <select id="visitTime" class="form-control" required>
+                                <option value="">请选择时段</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二步：选择票种 -->
+            <div class="reservation-step">
+                <h3 class="step-title">🎟️ 第二步：选择票种</h3>
+                <div class="step-content">
+                    <div id="ticketOptions" class="ticket-grid">
+                        <!-- 动态加载票价选项 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三步：选择数量 -->
+            <div class="reservation-step">
+                <h3 class="step-title">🔢 第三步：选择购票数量</h3>
+                <div class="step-content">
+                    <div class="quantity-control">
+                        <label>购票数量：</label>
+                        <div class="quantity-selector">
+                            <button type="button" class="qty-btn" onclick="changeQuantity(-1)">−</button>
+                            <input type="number" id="ticketQuantity" class="qty-input" value="1" min="1" max="20" readonly>
+                            <button type="button" class="qty-btn" onclick="changeQuantity(1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第四步：填写游客信息 -->
+            <div class="reservation-step">
+                <h3 class="step-title">👤 第四步：填写游客信息</h3>
+                <div class="step-content">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visitorName" class="required">姓名</label>
+                            <input type="text" id="visitorName" class="form-control" placeholder="请输入真实姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="visitorPhone" class="required">手机号</label>
+                            <input type="tel" id="visitorPhone" class="form-control" placeholder="请输入手机号" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="visitorEmail">邮箱</label>
+                            <input type="email" id="visitorEmail" class="form-control" placeholder="请输入邮箱地址（选填）">
+                        </div>
+                        <div class="form-group">
+                            <label for="idCard">身份证号</label>
+                            <input type="text" id="idCard" class="form-control" placeholder="入园需验证身份证">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>特殊需求</label>
+                        <textarea id="specialRequirements" class="form-control" rows="3" placeholder="如有特殊需求请在此说明（选填）"></textarea>
+                    </div>
+
+                    <div class="service-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="needGuide">
+                            <span>需要导游服务</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="needWheelchair">
+                            <span>需要轮椅服务</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="needAudioGuide">
+                            <span>需要语音导览</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 价格汇总和提交 -->
+            <div class="reservation-step">
+                <div class="step-content">
+                    <div class="price-summary-box">
+                        <h4>💰 费用明细</h4>
+                        <div class="price-item">
+                            <span>票种：</span>
+                            <span id="selectedTicketName">未选择</span>
+                        </div>
+                        <div class="price-item">
+                            <span>单价：</span>
+                            <span id="unitPrice">¥0</span>
+                        </div>
+                        <div class="price-item">
+                            <span>数量：</span>
+                            <span id="quantity">0</span>
+                        </div>
+                        <div class="price-item total">
+                            <span>总计：</span>
+                            <span id="totalPrice" class="total-amount">¥0</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="submitReservation" class="reservation-submit-btn">
+                        确认预约并支付
+                    </button>
+
+                    <p class="reservation-note">
+                        ⚠️ 提交预约后请在15分钟内完成支付，逾期订单将自动取消
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <div id="footer-placeholder"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // 平滑滚动到指定元素
+        function smoothScrollTo(event, targetId) {
+            event.preventDefault();
+            const element = document.getElementById(targetId);
+            if (element) {
+                element.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start'
+                });
+            }
+        }
+
+        // 预约系统JavaScript代码
+        let selectedTicket = null;
+        let timeSlots = [];
+        let ticketPrices = [];
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadTimeSlots();
+            await loadTicketPrices();
+            setMinDate();
+            initEventListeners();
+        });
+
+        // 设置最小日期为明天
+        function setMinDate() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.setDate() + 1);
+            const minDate = tomorrow.toISOString().split('T')[0];
+            document.getElementById('visitDate').setAttribute('min', minDate);
+        }
+
+        // 加载参观时段
+        async function loadTimeSlots() {
+            try {
+                const result = await supabaseDB.select('visit_time_slots', '*', { is_active: true });
+                if (result.success && result.data) {
+                    timeSlots = result.data.sort((a, b) => a.display_order - b.display_order);
+                    updateTimeSlotOptions();
+                }
+            } catch (error) {
+                console.error('加载时段失败:', error);
+            }
+        }
+
+        // 更新时段选项
+        function updateTimeSlotOptions() {
+            const select = document.getElementById('visitTime');
+            select.innerHTML = '<option value="">请选择时段</option>';
+            timeSlots.forEach(slot => {
+                const option = document.createElement('option');
+                option.value = slot.id;
+                option.textContent = `${slot.time_slot} (${slot.start_time.slice(0,5)} - ${slot.end_time.slice(0,5)})`;
+                select.appendChild(option);
+            });
+        }
+
+        // 加载票价
+        async function loadTicketPrices() {
+            try {
+                const result = await supabaseDB.select('ticket_prices', '*', { is_active: true });
+                if (result.success && result.data) {
+                    ticketPrices = result.data.sort((a, b) => a.display_order - b.display_order);
+                    displayTicketOptions();
+                }
+            } catch (error) {
+                console.error('加载票价失败:', error);
+            }
+        }
+
+        // 显示票价选项
+        function displayTicketOptions() {
+            const container = document.getElementById('ticketOptions');
+            container.innerHTML = '';
+            
+            ticketPrices.forEach(ticket => {
+                const ticketCard = document.createElement('div');
+                ticketCard.className = 'ticket-card';
+                ticketCard.innerHTML = `
+                    <h4>${ticket.ticket_type}</h4>
+                    <p class="ticket-season">${ticket.season_type} · ${ticket.visitor_type}</p>
+                    <p class="ticket-price-large">¥${ticket.price}</p>
+                    <p class="ticket-desc">${ticket.description || ''}</p>
+                    ${ticket.conditions ? `<p class="ticket-conditions">${ticket.conditions}</p>` : ''}
+                `;
+                ticketCard.onclick = () => selectTicket(ticket, ticketCard);
+                container.appendChild(ticketCard);
+            });
+        }
+
+        // 选择票种
+        function selectTicket(ticket, cardElement) {
+            // 移除其他选中状态
+            document.querySelectorAll('.ticket-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // 设置当前选中
+            cardElement.classList.add('selected');
+            selectedTicket = ticket;
+            
+            // 更新价格显示
+            updatePriceSummary();
+        }
+
+        // 修改数量
+        function changeQuantity(delta) {
+            const input = document.getElementById('ticketQuantity');
+            let value = parseInt(input.value) || 1;
+            value = Math.max(1, Math.min(20, value + delta));
+            input.value = value;
+            updatePriceSummary();
+        }
+
+        // 更新价格汇总
+        function updatePriceSummary() {
+            const quantity = parseInt(document.getElementById('ticketQuantity').value) || 0;
+            
+            if (selectedTicket) {
+                document.getElementById('selectedTicketName').textContent = selectedTicket.ticket_type;
+                document.getElementById('unitPrice').textContent = `¥${selectedTicket.price}`;
+                document.getElementById('quantity').textContent = quantity;
+                document.getElementById('totalPrice').textContent = `¥${(selectedTicket.price * quantity).toFixed(2)}`;
+            } else {
+                document.getElementById('selectedTicketName').textContent = '未选择';
+                document.getElementById('unitPrice').textContent = '¥0';
+                document.getElementById('quantity').textContent = '0';
+                document.getElementById('totalPrice').textContent = '¥0';
+            }
+        }
+
+        // 初始化事件监听
+        function initEventListeners() {
+            document.getElementById('ticketQuantity').addEventListener('change', updatePriceSummary);
+            document.getElementById('submitReservation').addEventListener('click', submitReservation);
+        }
+
+        // 提交预约
+        async function submitReservation() {
+            try {
+                // 验证登录状态
+                const userResult = await supabaseAuth.getCurrentUser();
+                if (!userResult.success || !userResult.user) {
+                    showMessage('请先登录后再预约', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                    return;
+                }
+
+                // 验证表单
+                const visitDate = document.getElementById('visitDate').value;
+                const visitTime = document.getElementById('visitTime').value;
+                const visitorName = document.getElementById('visitorName').value.trim();
+                const visitorPhone = document.getElementById('visitorPhone').value.trim();
+                const quantity = parseInt(document.getElementById('ticketQuantity').value);
+
+                if (!visitDate) {
+                    showMessage('请选择参观日期', 'error');
+                    return;
+                }
+                if (!visitTime) {
+                    showMessage('请选择参观时段', 'error');
+                    return;
+                }
+                if (!selectedTicket) {
+                    showMessage('请选择票种', 'error');
+                    return;
+                }
+                if (!visitorName) {
+                    showMessage('请输入姓名', 'error');
+                    return;
+                }
+                if (!visitorPhone) {
+                    showMessage('请输入手机号', 'error');
+                    return;
+                }
+
+                // 构建预约数据
+                const reservationData = {
+                    user_id: userResult.user.id,
+                    visitor_name: visitorName,
+                    visitor_phone: visitorPhone,
+                    visitor_email: document.getElementById('visitorEmail').value.trim() || null,
+                    id_card: document.getElementById('idCard').value.trim() || null,
+                    visit_date: visitDate,
+                    visit_time_slot_id: visitTime,
+                    ticket_price_id: selectedTicket.id,
+                    ticket_type: selectedTicket.ticket_type,
+                    ticket_quantity: quantity,
+                    unit_price: selectedTicket.price,
+                    total_price: selectedTicket.price * quantity,
+                    final_price: selectedTicket.price * quantity,
+                    need_guide: document.getElementById('needGuide').checked,
+                    need_wheelchair: document.getElementById('needWheelchair').checked,
+                    need_audio_guide: document.getElementById('needAudioGuide').checked,
+                    special_requirements: document.getElementById('specialRequirements').value.trim() || null,
+                    payment_status: '待支付',
+                    reservation_status: '待确认',
+                    order_source: 'web'
+                };
+
+                // 提交到数据库
+                const result = await supabaseDB.insert('reservations', reservationData);
+
+                if (result.success) {
+                    showMessage('预约成功！正在跳转到支付页面...', 'success');
+                    setTimeout(() => {
+                        window.location.href = `profile.html?tab=orders`;
+                    }, 2000);
+                } else {
+                    showMessage('预约失败：' + (result.error || '未知错误'), 'error');
+                }
+
+            } catch (error) {
+                console.error('预约失败:', error);
+                showMessage('系统错误，请稍后重试', 'error');
+            }
+        }
+
+        // 显示消息
+        function showMessage(message, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = message;
+            messageBox.className = `reservation-message ${type}`;
+            messageBox.style.display = 'block';
+            
+            // 滚动到消息位置
+            messageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
